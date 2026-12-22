@@ -23,3 +23,7 @@ Der erste Befehl holt die Liste aller Drucksachen aus dem Transparenzportal Hamb
 ## Quelle
 
 Freie und Hansestadt Hamburg, Bezirksversammlungen Eimsbüttel und Altona, [Datenlizenz Deutschland – Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0). Texte gekürzt und zusammengefasst.
+
+## Seite
+
+https://danielpuccinihh-bot.github.io/beschluss-radar/ (inoffizieller Prototyp)
