@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Beschluss-Radar Eimsbüttel</title>
+<meta name="claude:search" content="Prototyp eines Beschluss-Trackers für die Volt-Fraktion in der Bezirksversammlung Eimsbüttel. Zeigt acht Vorhaben mit Stand, Wartezeit, Antwort der Verwaltung, Vergleichsfällen und Textentwürfen zum Kopieren. Weiße Seite mit Balkendiagramm und aufklappbaren Einträgen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f1f0f5);--mut:light-dark(#5b5a63,#a9a8b8);--line:light-dark(#d9d9e0,#2c2e42);--blue:light-dark(#1d2bd8,#97a0ff);--soft:light-dark(#eef0f6,#181a2a);--red:light-dark(#b3261e,#ff9a90);--bar:light-dark(#aab0c4,#4a4f6d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main,footer{max-width:1080px;margin:auto;padding:0 max(5vw,16px)}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px);max-width:18ch}
+h3{font-size:15px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 10px;max-width:68ch}a{color:var(--blue)}
+.top{padding:clamp(28px,5vw,56px) 0 20px}.top p{margin-top:14px;font-size:17px}
+.note{color:var(--mut);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 0;color:inherit;text-decoration:none}
+.row:hover b{text-decoration:underline}.row b{font-weight:500}
+.track{display:flex;align-items:center;gap:10px}.track i{display:block;height:22px;background:var(--bar);flex:none}
+.track span{font-size:14px;white-space:nowrap}
+.hot i{background:var(--red)}.act i{background:var(--blue)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 8px}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+article{border-top:1px solid var(--line);padding:28px 0;scroll-margin-top:12px}
+article h2{font-size:clamp(23px,3vw,30px);margin:4px 0 12px}
+.st{font-weight:600;font-size:15px;color:var(--mut)}.st.hot{color:var(--red)}.st.act{color:var(--blue)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px 36px;margin-top:16px}
+.next{background:var(--soft);padding:16px 18px;margin-top:18px}
+.next p:last-child{margin:0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blue)}
+.draft{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);padding:16px;margin:4px 0 12px;max-width:74ch;font-size:15px;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding-block:28px 48px;font-size:14px;color:var(--mut)}
+footer h2{font-size:22px;color:var(--ink);margin-bottom:10px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<div class="top"><h1>Ein Bericht ist überfällig, ein Beschluss wurde abgelehnt</h1>
+<p>Acht Vorhaben der Volt-Fraktion Eimsbüttel, abgeglichen mit den Drucksachen und Tagesordnungen der Bezirksversammlung. Stand: 22. Dezember 2026.</p>
+<p class="note">Prototyp. Einschätzungen und Entwürfe stammen von einer KI und müssen vor jeder Verwendung geprüft werden.</p></div>
+<section aria-label="Wartezeiten"><h3>Tage seit Beschluss oder Einbringung, bis zur Antwort oder bis heute</h3><div id="chart"></div></section>
+<div class="filter" id="filter" role="group" aria-label="Nach Stand filtern"></div>
+<div id="list"></div></main>
+<footer><h2>So ist die Seite entstanden</h2>
+<p>Metadaten und Tagesordnungen kommen aus dem Transparenzportal Hamburg, die Texte der Drucksachen vom Sitzungsdienst der Bezirke. Quelle: Freie und Hansestadt Hamburg, Bezirksversammlungen Eimsbüttel und Altona, Datenlizenz Deutschland – Namensnennung 2.0. Texte gekürzt und zusammengefasst.</p>
+<p>„Keine Rückmeldung gefunden“ heißt: Es gibt keine Drucksache mit Bezug im Betreff und keinen passenden Punkt auf den veröffentlichten Tagesordnungen. Mündliche Berichte unter „Mitteilungen der Verwaltung“, Anlagen und noch nicht veröffentlichte Protokolle sind nicht erfasst.</p>
+<p>Die Volltexte wurden für diesen Machbarkeitsnachweis automatisch geladen. Die robots.txt des Sitzungsdienstes schließt das derzeit aus. Vor einem Dauerbetrieb muss das geklärt sein.</p></footer>
+<script>
+{
+const U={"22-1620":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011109","22-1945":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011433","22-2053":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011540","22-2559":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1012044","22-2514":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011999","22-2658":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1012143","22-1005":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1010494","22-1633":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011122","22-1660":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011149","22-1862":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011351","22-2655":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1012140","22-2803":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1012287","22-2158":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011644","22-2119":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1011605","22-2601":"https://sitzungsdienst-eimsbuettel.hamburg.de/bi/vo020.asp?VOLFDNR=1012086","altona-22-2310":"https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1018418","altona-22-2659":"https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1018836","altona-22-1776":"https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1017700"};
+const HEUTE='2026-12-22';
+const D=[
+{id:'isestrasse',t:'Schulstraße an der Grundschule Isestraße',k:'hot',g:'Nachhaken',s:'Bericht überfällig seit 8. Juni 2026',von:'2026-04-30',
+ b:'Die Bezirksversammlung hat am 30. April 2026 beschlossen: Das Fachamt soll prüfen, wie sich der motorisierte Verkehr zu Bring- und Holzeiten aussperren lässt. Im Kerngebietsausschuss war das Votum einstimmig.',bd:['22-1945','22-2053'],
+ r:'Keine gefunden. Der Bericht war spätestens für die Sitzung am 8. Juni 2026 verlangt. Weder dort noch auf den veröffentlichten Tagesordnungen des Ausschusses bis zum 2. November taucht das Thema auf.',rd:[],
+ v:'Im Pilotprojekt sollen die Schulen Döhrnstraße und Vizelinstraße im ersten Halbjahr 2027 Schulstraßen bekommen. Die wegerechtlichen Fragen seien „weitestgehend geklärt“. Das Verfahren führt der Bezirk Eimsbüttel selbst.',vd:['22-2559'],
+ n:'Nach dem Bericht fragen und die Isestraße als nächsten Standort des Pilotverfahrens vorschlagen. Das ist stärker als eine reine Erinnerung, weil das Verfahren im eigenen Haus schon existiert.',
+ e:`Betreff: Schulstraße Grundschule Isestraße – ausstehender Bericht (Drs. 22-2053)
+
+Sachverhalt:
+Die Bezirksversammlung hat am 30.04.2026 beschlossen, eine temporäre Sperrung der Isestraße zwischen Nonnenstieg und Heilwigstraße für den motorisierten Verkehr prüfen zu lassen. Über das Ergebnis sollte dem Kerngebietsausschuss spätestens am 08.06.2026 berichtet werden. Ein Bericht ist uns bislang nicht bekannt.
+
+Laut Drs. 22-2559 sind die wegerechtlichen Fragen für Schulstraßen inzwischen weitestgehend geklärt. An der Döhrnstraße und der Vizelinstraße ist die Einrichtung für das erste Halbjahr 2027 angestrebt.
+
+Petitum:
+Die Bezirksamtsleitung wird gebeten,
+1. das Prüfergebnis in der nächsten Sitzung des Kerngebietsausschusses vorzustellen,
+2. darzulegen, ob die Isestraße nach dem Pilotverfahren als weiterer Standort aufgenommen werden kann, und
+3. einen Zeitplan dafür zu nennen.`},
+{id:'weidenstieg',t:'Kreuzung Fruchtallee / Weidenstieg',k:'hot',g:'Nachhaken',s:'Von der Verkehrsbehörde abgelehnt',von:'2026-09-17',bis:'2026-10-27',
+ b:'Die Verkehrsbehörde soll Varianten für einen sichereren Übergang erarbeiten, etwa Markierungen, Schilder oder eine Begegnungszone, und sie im Kerngebietsausschuss vorstellen.',bd:['22-2514'],
+ r:'Die Behörde sieht „keinen Handlungsbedarf“. Der Radweg habe eindeutig Vorrang. Von 2023 bis Juli 2026 sei nur ein Unfall registriert, verursacht durch verbotenes Radfahren auf dem Gehweg. Weitere Schilder würden eher ablenken. Eine Beschwerdelage sei nicht bekannt.',rd:['22-2658'],
+ v:'Die verlangten Varianten wurden nicht vorgelegt. Der Beschluss spricht von vielen Konflikten und Beschwerden, die Behörde kennt keine. Genau diese Lücke lässt sich schließen.',vd:[],vt:'Schwachpunkt der Antwort',
+ n:'Nicht denselben Antrag wiederholen, sondern Belege sammeln: Beschwerden von Anwohnenden, Kita und Klinik, dazu eine Zählung zwischen 16 und 19 Uhr. Damit einen Ortstermin fordern.',
+ e:`Betreff: Fruchtallee / Weidenstieg – Ortstermin nach Stellungnahme der BVM (Drs. 22-2658)
+
+Sachverhalt:
+Die BVM sieht an der Querung keinen Handlungsbedarf und verweist auf die Unfallzahlen sowie eine fehlende Beschwerdelage. Der Beschluss Drs. 22-2514 beschreibt dagegen regelmäßige Konflikte zwischen Rad- und Fußverkehr. Beinahe-Unfälle erscheinen nicht in der Unfallstatistik.
+
+[Hier eigene Belege einfügen: Zählung, Beschwerden, Fotos]
+
+Petitum:
+Der Vorsitzende der Bezirksversammlung wird gebeten,
+1. einen Ortstermin mit der BVM, der zentralen Straßenverkehrsbehörde und dem PK 23 zur nachmittäglichen Hauptverkehrszeit zu vereinbaren,
+2. zu erfragen, wo Hinweise auf Konflikte an dieser Stelle gemeldet und erfasst werden können, und
+3. zu erfragen, welche Hinweise für den Fußverkehr ohne Eingriff in die Vorrangregelung möglich sind.`},
+{id:'terrassen',t:'Sommerterrassen auf Parkplätzen',k:'act',g:'Jetzt handeln',s:'Elfmal zurückgestellt, nächster Termin 7. Januar 2027',von:'2025-05-22',
+ b:'Noch kein Beschluss. Der gemeinsame Antrag mit den Grünen will Terrassen auf Parkplätzen bis zum 31. Dezember 2026 ermöglichen und ein langfristiges Konzept erarbeiten lassen.',bh:'Antrag',bd:['22-1005'],
+ r:'Der Hauptausschuss hat den Antrag von August 2025 bis August 2026 elfmal zurückgestellt. Für den 12. November 2026 ist kein Ergebnis eingetragen.',rh:'Stand im Ausschuss',rd:[],
+ v:'Das Bezirksamt Altona nennt einen gangbaren Weg: ein Vertrag mit dem Betrieb nach § 13 Hamburgisches Wegegesetz, der Betrieb zahlt Planung und Bau. Volt Altona hat im Oktober ein Standardverfahren und mobile Terrassen beantragt. Ein früherer Antrag von Volt und FDP fand dort allerdings keine Mehrheit im Hauptausschuss.',vd:['altona-22-2310','altona-22-2659','altona-22-1776'],
+ n:'Den Antrag vor dem 7. Januar neu fassen. Die geforderte Frist endet am 31. Dezember 2026, er liefe also ins Leere. Das Altonaer Vertragsmodell gibt der neuen Fassung eine rechtliche Grundlage.',
+ e:`Betreff: Neufassung zu Drs. 22-1005 – Sommerterrassen 2027 und verlässliches Verfahren
+
+Sachverhalt:
+Die in Drs. 22-1005 genannte Frist läuft am 31.12.2026 ab. Gastronomiebetriebe brauchen vor Beginn der Saison 2027 Klarheit.
+
+Das Bezirksamt Altona beschreibt in Drs. 22-2310 (Altona) ein erprobtes Verfahren: öffentlich-rechtliche Verträge nach § 13 HWG, bei denen die Betriebe die Kosten für Planung und Bau tragen. Es hält dieses Verfahren grundsätzlich für auf andere Standorte in Altona übertragbar.
+
+Petitum:
+Die Bezirksamtsleitung wird gebeten,
+1. zu prüfen, ob das Altonaer Verfahren in Eimsbüttel angewendet werden kann,
+2. bis zum Beginn der Saison 2027 mitzuteilen, unter welchen Voraussetzungen Parkflächen genutzt werden können, und
+3. dabei auch mobile, rückbaubare Terrassen sowie die Interessen der Anwohnenden und des Fußverkehrs zu berücksichtigen.`},
+{id:'stadttauben',t:'Stadttaubenkonzept und Taubenhäuser',k:'',g:'Wartet',s:'Keine Rückmeldung gefunden',von:'2025-11-27',
+ b:'Das Bezirksamt soll einen runden Tisch einberufen, Standorte für Taubenhäuser suchen und die Finanzierung klären. Den Anfang soll der Isemarkt machen. Sondermittel der Bezirksversammlung sind ausgeschlossen.',bd:['22-1633'],
+ r:'Keine Drucksache mit Bezug auf den Beschluss gefunden. Eine Frist enthält der Beschluss nicht. Am 1. Dezember 2025 stand die Einsetzung eines runden Tisches zum Isemarkt auf der Tagesordnung des Kerngebietsausschusses, danach nichts mehr.',rd:['22-1620'],
+ v:'Hamburg-Mitte befasst sich mit Taubenschlägen am Hauptbahnhof (Drs. 22-4608.1), Hamburg-Nord mit dem Taubenschlag Barmbek (Drs. 22-2935). Ausgewertet sind hier nur die Betreffzeilen.',vd:[],
+ n:'Fragen, ob der runde Tisch getagt hat, und einen festen Berichtstermin setzen.',
+ e:`Anfrage: Umsetzungsstand Stadttaubenkonzept (Drs. 22-1633)
+
+1. Hat der runde Tisch zum Isemarkt getagt? Wenn ja, wann und mit welchem Ergebnis?
+2. Welche Standorte für Taubenhäuser wurden geprüft?
+3. Welcher Stand ist bei der Finanzierung erreicht, insbesondere bei Beiträgen Dritter?
+4. Wurden Erfahrungen aus Hamburg-Mitte und Hamburg-Nord eingeholt?
+5. Wann wird dem Ausschuss für Grün, Nachhaltigkeit und Umwelt berichtet?`},
+{id:'gruenflaeche',t:'Grünfläche Isestraße / Jungfrauenthal',k:'',g:'Wartet',s:'Keine Rückmeldung gefunden',von:'2025-12-11',
+ b:'Das Bezirksamt soll prüfen, wie die Fläche mehr Sitzplätze und bessere Pflege bekommt, was das kostet und woher das Geld kommt. Bericht „in einer der nächsten Sitzungen“. Gemeinsamer Antrag mit der Linken.',bd:['22-1660'],
+ r:'Weder eine Drucksache noch ein passender Tagesordnungspunkt gefunden, ein gutes Jahr nach dem Beschluss.',rd:[],
+ v:'Kein direkter Vergleichsfall geprüft.',vd:[],
+ n:'Kurz nachfragen. Das Vorhaben ist klein und sichtbar, vor der Marktsaison im Frühjahr wäre ein guter Zeitpunkt.',
+ e:`Anfrage: Aufwertung der Grünfläche Isestraße / Jungfrauenthal (Drs. 22-1660)
+
+1. Zu welchem Ergebnis ist die Prüfung gekommen?
+2. Welche Sitzgelegenheiten sind dort möglich und was würden sie kosten?
+3. Aus welchem Haushaltstitel könnten sie bezahlt werden?
+4. Ist eine Umsetzung im Frühjahr 2027 möglich?`},
+{id:'katastrophenschutz',t:'Katastrophenschutz: jährlicher Bericht',k:'',g:'Wartet',s:'Erster Bericht steht noch aus',von:'2026-02-12',
+ b:'Die Innenbehörde soll einmal im Jahr im Hauptausschuss über Notfallpläne und Einsatzbereitschaft berichten. Außerdem soll es eine Aufklärungskampagne zu Warnmitteln geben. Gemeinsam mit CDU, SPD und Grünen.',bd:['22-1862'],
+ r:'Bis August 2026 kein Bericht auf den veröffentlichten Tagesordnungen des Hauptausschusses. Spätere Protokolle lagen nicht vor.',rd:[],
+ v:'Hier lohnt der Blick zum Bund: Im November 2026 beantwortete die Bundesregierung eine Frage zu „Beantragung, Bewilligung und Abruf von Mitteln des Sondervermögens für den Katastrophenschutz durch die Kommunen“.',vd:[],vt:'Bezug zum Bund',
+ n:'Den Bericht vor dem Jahrestag am 12. Februar 2027 auf die Tagesordnung setzen lassen und dabei nach Bundesmitteln fragen.',
+ e:`Anmeldung zur Tagesordnung des Hauptausschusses: Jahresbericht Katastrophenschutz (Drs. 22-1862)
+
+Wir bitten, die Behörde für Inneres und Sport für die Februar-Sitzung 2027 einzuladen. Neben den im Beschluss genannten Themen bitten wir um Auskunft:
+1. Welche Schritte zur beschlossenen Aufklärungskampagne sind erfolgt?
+2. Hat Hamburg Mittel des Bundes für den Katastrophenschutz beantragt und welcher Anteil kommt dem Bezirk zugute?`},
+{id:'einsamkeit',t:'Gemeinsam statt einsam',k:'',g:'Wartet',s:'Abstimmungsergebnis noch nicht veröffentlicht',von:'2026-11-26',
+ b:'Bestehende Angebote gegen Einsamkeit sollen sichtbarer werden, neue Begegnungsorte geprüft. Antrag mit Grünen und SPD, dazu ein eigener Änderungsantrag von Volt.',bh:'Antrag',bd:['22-2655','22-2803'],
+ r:'Stand am 26. November 2026 zur Entscheidung in der Bezirksversammlung. Ein Ergebnis ist noch nicht eingetragen.',rd:[],
+ v:'In Altona hat die CDU mit „Altona befragt seine Seniorinnen und Senioren“ (Drs. 22-2319) ein ähnliches Thema eingebracht. Ausgewertet ist nur die Betreffzeile.',vd:[],
+ n:'Ergebnis eintragen, sobald das Protokoll vorliegt. Bis dahin ist nichts zu tun.'},
+{id:'osterstrasse',t:'Osterstraße: Hilfe für Gewerbetreibende',k:'',g:'Erledigt',s:'Behandelt am 31. August 2026',von:'2026-06-04',bis:'2026-08-31',
+ b:'Die Hamburger Energiewerke und die Wirtschaftsförderung sollen im Kerngebietsausschuss Rede und Antwort stehen. Der von Volt eingebrachte Absatz zur Wirtschaftsförderung steht im Beschluss.',bd:['22-2158','22-2119'],
+ r:'Beide waren laut Tagesordnung am 31. August im Ausschuss zu Gast. Am 21. September berichteten die Energiewerke erneut. Was konkret zugesagt wurde, steht im Protokoll und ist hier nicht ausgewertet.',rd:[],
+ v:'Seit Oktober liegt ein Antrag für einen „verlässlichen Unterstützungsfonds für Gewerbetreibende bei künftigen Baumaßnahmen“ vor. Er greift dasselbe Problem auf.',vd:['22-2601'],vt:'Verwandter Vorgang',
+ n:'Protokoll vom 31. August auf Zusagen prüfen und die Haltung zum Unterstützungsfonds klären.'}];
+const tage=d=>Math.round((Date.parse(d.bis||HEUTE)-Date.parse(d.von))/864e5);
+const $=i=>document.getElementById(i);
+const lk=a=>a.length?`<p class="note">${a.map(n=>`<a href="${U[n]}">Drs. ${n.replace('altona-','')}${n.startsWith('altona')?' (Altona)':''}</a>`).join(' · ')}</p>`:'';
+const max=Math.max(...D.map(tage));
+$('chart').innerHTML=[...D].sort((a,b)=>tage(b)-tage(a)).map(d=>`<a class="row" href="#${d.id}"><b>${d.t}</b><div class="track ${d.k}"><i style="width:${tage(d)/max*62}%"></i><span>${tage(d)} Tage</span></div></a>`).join('');
+$('list').innerHTML=D.map(d=>`<article id="${d.id}" data-g="${d.g}"><div class="st ${d.k}">${d.s}</div><h2>${d.t}</h2><div class="cols"><div><h3>${d.bh||'Beschluss'}</h3><p>${d.b}</p>${lk(d.bd)}</div><div><h3>${d.rh||'Rückmeldung'}</h3><p>${d.r}</p>${lk(d.rd)}</div><div><h3>${d.vt||'Anderswo'}</h3><p>${d.v}</p>${lk(d.vd)}</div></div><div class="next"><h3>Nächster Schritt (Vorschlag der KI)</h3><p>${d.n}</p>${d.e?`<details><summary>Entwurf ansehen</summary><div class="draft">${d.e}</div><button data-c="${d.id}">Text kopieren</button></details>`:''}</div></article>`).join('');
+const G=['Alle','Nachhaken','Jetzt handeln','Wartet','Erledigt'];
+$('filter').innerHTML=G.map((g,i)=>`<button data-f="${g}" aria-pressed="${!i}">${g} (${i?D.filter(d=>d.g===g).length:D.length})</button>`).join('');
+const zeige=f=>{document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));document.querySelectorAll('article').forEach(a=>a.hidden=f!=='Alle'&&a.dataset.g!==f)};
+$('filter').addEventListener('click',e=>{const f=e.target.dataset.f;if(f)zeige(f)});
+$('chart').addEventListener('click',()=>zeige('Alle'));
+$('list').addEventListener('click',async e=>{const c=e.target.dataset.c;if(!c)return;try{await navigator.clipboard.writeText(D.find(d=>d.id===c).e);e.target.textContent='Kopiert'}catch{e.target.textContent='Bitte von Hand markieren'}setTimeout(()=>e.target.textContent='Text kopieren',2000)});
+}
+</script></body></html>
